@@ -3,6 +3,8 @@ package com.example.mastermartini.ui.screens
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.mastermartini.viewmodel.PerfilViewModel
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -27,8 +29,8 @@ import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material3.Card
-import androidx.compose.material3.Icon
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -47,12 +49,21 @@ import com.example.mastermartini.ui.components.ColoresMarca
 import com.example.mastermartini.ui.components.EncabezadoVerde
 import com.example.mastermartini.ui.components.Poppins
 
-/** Menú principal. Recetas, Cursos y Eventos quedan como "Próximamente". */
+/** Menú principal con Recetas, Videos, Cursos y Eventos habilitados. */
 @Composable
 fun MenuScreen(
+    onRecetas: () -> Unit,
     onVideos: () -> Unit,
-    onPerfil: () -> Unit
+    onCursos: () -> Unit,
+    onEventos: () -> Unit,
+    onPerfil: () -> Unit,
+    perfilViewModel: PerfilViewModel = viewModel()
 ) {
+    val primerNombre = perfilViewModel.usuario?.nombre
+        ?.trim()
+        ?.substringBefore(" ")
+        .orEmpty()
+    val saludo = if (primerNombre.isNotBlank()) "¡Hola, $primerNombre!" else "¡Hola, emprendedor!"
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -65,7 +76,7 @@ fun MenuScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            EncabezadoVerde(titulo = "¡Hola, emprendedor!") {
+            EncabezadoVerde(titulo = saludo) {
                 Text(
                     text = "¿Qué quieres aprender hoy?",
                     color = Color.White,
@@ -86,8 +97,8 @@ fun MenuScreen(
                         icono = Icons.Filled.Restaurant,
                         fondo = ColoresMarca.Verde,
                         colorTexto = Color.White,
-                        habilitado = false,
-                        onClick = {},
+                        habilitado = true,
+                        onClick = onRecetas,
                         modifier = Modifier.weight(1f)
                     )
                     AccesoMenu(
@@ -106,8 +117,8 @@ fun MenuScreen(
                         icono = Icons.Filled.School,
                         fondo = ColoresMarca.Dorado,
                         colorTexto = Color.Black,
-                        habilitado = false,
-                        onClick = {},
+                        habilitado = true,
+                        onClick = onCursos,
                         modifier = Modifier.weight(1f)
                     )
                     AccesoMenu(
@@ -115,8 +126,8 @@ fun MenuScreen(
                         icono = Icons.Filled.Event,
                         fondo = ColoresMarca.Verde,
                         colorTexto = Color.White,
-                        habilitado = false,
-                        onClick = {},
+                        habilitado = true,
+                        onClick = onEventos,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -125,7 +136,6 @@ fun MenuScreen(
 
         // Barra inferior: Inicio / Videos / Perfil
         BarraInferior(
-            onVideos = onVideos,
             onPerfil = onPerfil
         )
     }
@@ -198,7 +208,7 @@ private fun CarruselDestacados() {
     }
 }
 
-/** Botón grande cuadrado del menú. Si no está habilitado, muestra "Próximamente". */
+/** Botón grande cuadrado del menú. */
 @Composable
 private fun AccesoMenu(
     texto: String,
@@ -229,7 +239,7 @@ private fun AccesoMenu(
         ) {
             Icon(
                 imageVector = icono,
-                contentDescription = null, // el texto de abajo ya dice qué es
+                contentDescription = null,
                 tint = colorTexto,
                 modifier = Modifier.size(40.dp)
             )
@@ -253,9 +263,9 @@ private fun AccesoMenu(
 }
 
 /** Barra inferior: Inicio, Videos y Perfil. */
+/** Barra inferior: Inicio y Perfil. */
 @Composable
 private fun BarraInferior(
-    onVideos: () -> Unit,
     onPerfil: () -> Unit
 ) {
     val colores = NavigationBarItemDefaults.colors(
@@ -267,7 +277,6 @@ private fun BarraInferior(
     )
     NavigationBar(
         containerColor = Color.White,
-        // Sin margen extra: ya lo pone MainActivity
         windowInsets = WindowInsets(0, 0, 0, 0)
     ) {
         NavigationBarItem(
@@ -275,13 +284,6 @@ private fun BarraInferior(
             onClick = {},
             icon = { Icon(Icons.Filled.Home, contentDescription = null) },
             label = { Text("Inicio", fontWeight = FontWeight.Bold) },
-            colors = colores
-        )
-        NavigationBarItem(
-            selected = false,
-            onClick = onVideos,
-            icon = { Icon(Icons.Filled.PlayCircle, contentDescription = null) },
-            label = { Text("Videos") },
             colors = colores
         )
         NavigationBarItem(

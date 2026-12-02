@@ -8,15 +8,31 @@ import com.example.mastermartini.data.AuthRepository
 import com.example.mastermartini.data.GuardadosRepository
 import com.example.mastermartini.data.UsuarioSesion
 import com.example.mastermartini.model.Video
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /** ViewModel del perfil. Si usuario es null, no hay sesión. */
 class PerfilViewModel : ViewModel() {
 
+    companion object {
+        // Mantiene los cambios de perfil y la foto al navegar entre Inicio y Perfil
+        private var correoOriginalSesion: String? = null
+        private var usuarioEditado by mutableStateOf<UsuarioSesion?>(null)
+        private val _fotoPerfilUri = MutableStateFlow<String?>(null)
+    }
+
     private val authRepository = AuthRepository()
 
-    // Al cambiar (por ejemplo al cerrar sesión), la pantalla se actualiza
-    var usuario by mutableStateOf<UsuarioSesion?>(authRepository.obtenerUsuarioActual())
-        private set
+    private var sesionActiva by mutableStateOf(authRepository.obtenerUsuarioActual() != null)
+
+    val usuario: UsuarioSesion?
+        get() {
+            if (!sesionActiva) return null
+            val actual = authRepository.obtenerUsuarioActual() ?: return null
+            val editado = usuarioEditado
+            return if (editado != null && correoOriginalSesion == actual.correo) editado else actual
+        }
 
     val haySesion: Boolean
         get() = usuario != null
@@ -29,6 +45,25 @@ class PerfilViewModel : ViewModel() {
             .mapNotNull { it.firstOrNull()?.uppercaseChar() }
             .take(2)
             .joinToString("")
+
+    // ----- Edición de datos -----
+    fun actualizarDatosPerfil(
+        nuevoNombre: String,
+        nuevoCorreo: String,
+        nuevoTelefono: String,
+        nuevoTipoNegocio: String
+    ) {
+        val actual = usuario ?: return
+        if (correoOriginalSesion == null) {
+            correoOriginalSesion = authRepository.obtenerUsuarioActual()?.correo
+        }
+        usuarioEditado = actual.copy(
+            nombre = nuevoNombre.trim(),
+            correo = nuevoCorreo.trim(),
+            telefono = nuevoTelefono.trim(),
+            tipoNegocio = nuevoTipoNegocio.trim()
+        )
+    }
 
     // ----- Videos guardados -----
     val videosGuardados: List<Video>
@@ -43,6 +78,15 @@ class PerfilViewModel : ViewModel() {
     fun cerrarSesion() {
         authRepository.cerrarSesion()
         GuardadosRepository.limpiar()
-        usuario = null
+        correoOriginalSesion = null
+        usuarioEditado = null
+        _fotoPerfilUri.value = null
+        sesionActiva = false
+    }
+
+    val fotoPerfilUri: StateFlow<String?> = _fotoPerfilUri.asStateFlow()
+
+    fun actualizarFotoPerfil(uriString: String?) {
+        _fotoPerfilUri.value = uriString
     }
 }
