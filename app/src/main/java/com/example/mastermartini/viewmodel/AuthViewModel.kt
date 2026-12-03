@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mastermartini.data.AuthRepository
+import com.example.mastermartini.data.ResultadoAuth
 import com.example.mastermartini.validacion.ValidadorFormularios
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,8 +16,9 @@ import kotlinx.coroutines.launch
  * ViewModel de Login, Registro y Recuperar clave.
  * Aquí se validan los formularios y se llama al repositorio.
  */
-class AuthViewModel : ViewModel() {
-    private val repository = AuthRepository()
+class AuthViewModel(
+    private val repository: AuthRepository = AuthRepository()
+) : ViewModel() {
 
     val opcionesNegocio = listOf(
         "Pastelería", "Panadería", "Chocolatería", "Heladería", "Restaurante", "Casino", "Otro"
@@ -72,12 +74,13 @@ class AuthViewModel : ViewModel() {
 
         viewModelScope.launch {
             _isLoading.value = true
-            val ok = repository.login(form.correo, form.password)
+            val resultado = repository.login(form.correo, form.password)
             _isLoading.value = false
-            if (ok) {
-                _loginSuccess.value = true
-            } else {
-                login = login.copy(errorGeneral = "Correo o contraseña incorrectos.")
+            when (resultado) {
+                ResultadoAuth.Ok -> _loginSuccess.value = true
+                ResultadoAuth.CredencialesInvalidas ->
+                    login = login.copy(errorGeneral = "Correo o contraseña incorrectos.")
+                is ResultadoAuth.Error -> login = login.copy(errorGeneral = resultado.mensaje)
             }
         }
     }
@@ -160,7 +163,7 @@ class AuthViewModel : ViewModel() {
 
         viewModelScope.launch {
             _isLoading.value = true
-            val ok = repository.register(
+            val resultado = repository.register(
                 nombre = form.nombre,
                 correo = form.correo,
                 telefono = "+56 ${form.telefono}",
@@ -168,12 +171,15 @@ class AuthViewModel : ViewModel() {
                 pass = form.password
             )
             _isLoading.value = false
-            if (ok) {
-                // Deja el correo listo en el login
-                login = LoginFormState(correo = form.correo.trim())
-                _registerSuccess.value = true
-            } else {
-                registro = registro.copy(errorGeneral = "No se pudo crear la cuenta. Inténtalo de nuevo.")
+            when (resultado) {
+                ResultadoAuth.Ok -> {
+                    // Deja el correo listo en el login
+                    login = LoginFormState(correo = form.correo.trim())
+                    _registerSuccess.value = true
+                }
+                ResultadoAuth.CredencialesInvalidas ->
+                    registro = registro.copy(errorGeneral = "No se pudo crear la cuenta. Inténtalo de nuevo.")
+                is ResultadoAuth.Error -> registro = registro.copy(errorGeneral = resultado.mensaje)
             }
         }
     }

@@ -1,39 +1,70 @@
 package com.example.mastermartini.data
 
+import android.content.Context
+import android.content.SharedPreferences
 import androidx.compose.runtime.mutableStateListOf
-import com.example.mastermartini.model.Video
+import androidx.core.content.edit
+import com.example.mastermartini.model.VideoCatalogo
 
 /**
- * Videos guardados por el usuario.
+ * Videos del catálogo que el cliente guardó en su perfil.
  * Es un object para que Videos, Reproductor y Perfil compartan la misma lista.
- * Por ahora está en memoria, así que se borra al cerrar la app.
+ * Se guarda en el teléfono (solo los ids), separada por cuenta: al volver a entrar
+ * con el mismo correo, el cliente encuentra sus videos guardados.
  */
 object GuardadosRepository {
 
-    // Solo guardamos los ids de los videos
-    private val idsGuardados = mutableStateListOf<Int>()
+    private const val ARCHIVO = "mm_guardados"
+    private const val PREFIJO = "ids_"
 
-    fun estaGuardado(videoId: Int): Boolean = videoId in idsGuardados
+    // Solo guardamos los ids de los videos, el más reciente primero
+    private val idsGuardados = mutableStateListOf<Long>()
+    private var prefs: SharedPreferences? = null
+    private var cuenta: String? = null
+
+    fun iniciar(context: Context) {
+        prefs = context.applicationContext.getSharedPreferences(ARCHIVO, Context.MODE_PRIVATE)
+    }
+
+    /** Al iniciar sesión (o al restaurarla): carga los guardados de esa cuenta. */
+    fun cargarDe(correo: String) {
+        cuenta = correo.trim().lowercase()
+        val guardados = prefs?.getString(PREFIJO + cuenta, "").orEmpty()
+            .split(",").mapNotNull { it.toLongOrNull() }
+        idsGuardados.clear()
+        idsGuardados.addAll(guardados)
+    }
+
+    fun estaGuardado(videoId: Long): Boolean = videoId in idsGuardados
 
     /** Si ya está guardado lo quita; si no, lo agrega al inicio. */
-    fun alternar(videoId: Int) {
+    fun alternar(videoId: Long) {
         if (videoId in idsGuardados) {
             idsGuardados.remove(videoId)
         } else {
             idsGuardados.add(0, videoId)
         }
+        persistir()
     }
 
     /** Quita un video de la lista. */
-    fun quitar(videoId: Int) {
+    fun quitar(videoId: Long) {
         idsGuardados.remove(videoId)
+        persistir()
     }
 
-    /** Vacía la lista (al cerrar sesión). */
+    /** Al cerrar sesión: deja de mostrar la lista (queda guardada para esa cuenta). */
     fun limpiar() {
         idsGuardados.clear()
+        cuenta = null
     }
 
-    fun obtenerGuardados(): List<Video> =
-        idsGuardados.mapNotNull { id -> VideoRepository.obtenerVideoPorId(id) }
+    /** Videos guardados que siguen en el catálogo (si el administrador quitó uno, no aparece). */
+    fun obtenerGuardados(): List<VideoCatalogo> =
+        idsGuardados.mapNotNull { id -> CatalogoVideosRepository.obtenerPorId(id) }
+
+    private fun persistir() {
+        val clave = cuenta ?: return
+        prefs?.edit { putString(PREFIJO + clave, idsGuardados.joinToString(",")) }
+    }
 }

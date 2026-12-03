@@ -20,7 +20,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mastermartini.ui.components.CampoFormulario
-import com.example.mastermartini.ui.components.MensajeFormulario
 import com.example.mastermartini.ui.components.MensajeFormularioAnimado
 import com.example.mastermartini.viewmodel.AuthViewModel
 

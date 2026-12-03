@@ -24,7 +24,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mastermartini.ui.components.CampoFormulario
-import com.example.mastermartini.ui.components.MensajeFormulario
 import com.example.mastermartini.ui.components.MensajeFormularioAnimado
 import com.example.mastermartini.ui.components.SelectorFormulario
 import com.example.mastermartini.validacion.ValidadorFormularios

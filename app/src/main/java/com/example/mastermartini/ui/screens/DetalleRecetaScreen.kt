@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -20,21 +21,27 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,6 +54,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -55,6 +63,7 @@ import com.example.mastermartini.ui.components.ColoresMarca
 import com.example.mastermartini.ui.components.ControlTamanoTexto
 import com.example.mastermartini.ui.components.EncabezadoVerde
 import com.example.mastermartini.ui.components.Poppins
+import com.example.mastermartini.model.CalculadoraPorciones
 import com.example.mastermartini.viewmodel.RecetasViewModel
 import java.util.Locale
 
@@ -66,6 +75,12 @@ fun DetalleRecetaScreen(
 ) {
     val receta = viewModel.obtenerRecetaPorId(recetaId)
     var escalaTexto by remember { mutableFloatStateOf(1.0f) }
+
+    // Porciones elegidas por el cliente (parte en las de la receta original)
+    var porciones by rememberSaveable(recetaId) { mutableIntStateOf(receta?.porcionesBase ?: 1) }
+    val ingredientesTexto = receta?.ingredientes?.map {
+        CalculadoraPorciones.texto(it, receta.porcionesBase, porciones)
+    }.orEmpty()
 
     // Estado del checklist de ingredientes (índice -> marcado)
     val ingredientesMarcados = remember(recetaId) { mutableStateMapOf<Int, Boolean>() }
@@ -80,11 +95,11 @@ fun DetalleRecetaScreen(
         var instanciaTts: TextToSpeech? = null
         instanciaTts = TextToSpeech(context) { estado ->
             if (estado == TextToSpeech.SUCCESS) {
-                val resultadoIdioma = instanciaTts?.setLanguage(Locale("es", "CL"))
+                val resultadoIdioma = instanciaTts?.setLanguage(Locale.forLanguageTag("es-CL"))
                 if (resultadoIdioma == TextToSpeech.LANG_MISSING_DATA ||
                     resultadoIdioma == TextToSpeech.LANG_NOT_SUPPORTED
                 ) {
-                    instanciaTts?.setLanguage(Locale("es", "ES"))
+                    instanciaTts?.setLanguage(Locale.forLanguageTag("es-ES"))
                 }
                 instanciaTts?.setSpeechRate(0.95f)
                 instanciaTts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
@@ -147,8 +162,8 @@ fun DetalleRecetaScreen(
                         } else {
                             val textoALeer = buildString {
                                 append("Receta: ${receta.titulo}. ")
-                                append("Ingredientes: ")
-                                receta.ingredientes.forEach { append("$it. ") }
+                                append("Ingredientes para $porciones ${if (porciones == 1) "porción" else "porciones"}: ")
+                                ingredientesTexto.forEach { append("$it. ") }
                                 append("Pasos de preparación: ")
                                 receta.pasos.forEachIndexed { index, paso ->
                                     append("Paso ${index + 1}: $paso. ")
@@ -167,7 +182,7 @@ fun DetalleRecetaScreen(
                         .height(56.dp)
                 ) {
                     Icon(
-                        imageVector = if (estaLeyendo) Icons.Filled.Stop else Icons.Filled.VolumeUp,
+                        imageVector = if (estaLeyendo) Icons.Filled.Stop else Icons.AutoMirrored.Filled.VolumeUp,
                         contentDescription = null,
                         modifier = Modifier.size(24.dp)
                     )
@@ -205,6 +220,14 @@ fun DetalleRecetaScreen(
                     color = ColoresMarca.TextoSecundario
                 )
 
+                // Calculadora: el cliente elige cuántas porciones necesita
+                SelectorPorciones(
+                    porciones = porciones,
+                    porcionesBase = receta.porcionesBase,
+                    escalaTexto = escalaTexto,
+                    onCambiar = { porciones = CalculadoraPorciones.limitar(it) }
+                )
+
                 // Ingredientes con checklist interactivo
                 val totalMarcados = ingredientesMarcados.values.count { it }
                 Card(
@@ -229,7 +252,7 @@ fun DetalleRecetaScreen(
                             fontSize = (14 * escalaTexto).sp,
                             color = ColoresMarca.TextoSecundario
                         )
-                        receta.ingredientes.forEachIndexed { index, ingrediente ->
+                        ingredientesTexto.forEachIndexed { index, ingrediente ->
                             val marcado = ingredientesMarcados[index] == true
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -318,5 +341,114 @@ fun DetalleRecetaScreen(
                 )
             }
         }
+    }
+}
+
+/**
+ * Calculadora de porciones: botones grandes "−" y "+" y accesos rápidos.
+ * Las cantidades de los ingredientes se recalculan al instante.
+ */
+@Composable
+private fun SelectorPorciones(
+    porciones: Int,
+    porcionesBase: Int,
+    escalaTexto: Float,
+    onCambiar: (Int) -> Unit
+) {
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = ColoresMarca.Dorado.copy(alpha = 0.16f)),
+        border = BorderStroke(1.dp, ColoresMarca.Dorado),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = "¿Para cuántas porciones?",
+                fontFamily = Poppins,
+                fontWeight = FontWeight.Bold,
+                fontSize = (20 * escalaTexto).sp,
+                color = ColoresMarca.Verde
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BotonPorcion(
+                    icono = Icons.Filled.Remove,
+                    descripcion = "Una porción menos",
+                    habilitado = porciones > CalculadoraPorciones.PORCIONES_MIN,
+                    onClick = { onCambiar(porciones - 1) }
+                )
+                Text(
+                    text = "$porciones ${if (porciones == 1) "porción" else "porciones"}",
+                    fontFamily = Poppins,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = (24 * escalaTexto).sp,
+                    color = ColoresMarca.TextoPrincipal,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f)
+                )
+                BotonPorcion(
+                    icono = Icons.Filled.Add,
+                    descripcion = "Una porción más",
+                    habilitado = porciones < CalculadoraPorciones.PORCIONES_MAX,
+                    onClick = { onCambiar(porciones + 1) }
+                )
+            }
+            // Accesos rápidos: la receta original, el doble y el triple
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(porcionesBase, porcionesBase * 2, porcionesBase * 3)
+                    .filter { it <= CalculadoraPorciones.PORCIONES_MAX }
+                    .forEach { opcion ->
+                        val elegida = opcion == porciones
+                        OutlinedButton(
+                            onClick = { onCambiar(opcion) },
+                            border = BorderStroke(2.dp, ColoresMarca.Verde),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = if (elegida) ColoresMarca.Verde else Color.White,
+                                contentColor = if (elegida) Color.White else ColoresMarca.Verde
+                            ),
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                        ) {
+                            Text("$opcion", fontFamily = Poppins, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                        }
+                    }
+            }
+            Text(
+                text = if (porciones == porcionesBase) {
+                    "Receta original: $porcionesBase ${if (porcionesBase == 1) "porción" else "porciones"}."
+                } else {
+                    "Cantidades calculadas desde la receta original de $porcionesBase porciones. " +
+                        "Si haces más cantidad, usa un molde más grande o divide en varios; " +
+                        "el tiempo de horno puede variar."
+                },
+                fontSize = (15 * escalaTexto).sp,
+                lineHeight = (21 * escalaTexto).sp,
+                color = ColoresMarca.TextoSecundario
+            )
+        }
+    }
+}
+
+/** Botón redondo grande para sumar o restar porciones. */
+@Composable
+private fun BotonPorcion(
+    icono: androidx.compose.ui.graphics.vector.ImageVector,
+    descripcion: String,
+    habilitado: Boolean,
+    onClick: () -> Unit
+) {
+    FilledIconButton(
+        onClick = onClick,
+        enabled = habilitado,
+        colors = IconButtonDefaults.filledIconButtonColors(
+            containerColor = ColoresMarca.Verde,
+            contentColor = Color.White
+        ),
+        modifier = Modifier.size(60.dp)
+    ) {
+        Icon(icono, contentDescription = descripcion, modifier = Modifier.size(32.dp))
     }
 }

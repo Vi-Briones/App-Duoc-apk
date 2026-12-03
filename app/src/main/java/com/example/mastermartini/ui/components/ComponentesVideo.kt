@@ -1,7 +1,6 @@
 package com.example.mastermartini.ui.components
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,8 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -27,17 +24,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.Font
@@ -49,7 +42,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mastermartini.R
-import com.example.mastermartini.model.Video
+import com.example.mastermartini.model.VideoCatalogo
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.runtime.getValue
 import android.content.Context
@@ -217,130 +210,10 @@ fun BotonGuardarGrande(guardado: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** Etiqueta de categoría, alterna dorado y café. */
-@Composable
-fun ChipCategoria(texto: String, indice: Int) {
-    val fondo = if (indice % 2 == 0) ColoresMarca.Dorado else ColoresMarca.Cafe
-    val colorTexto = if (indice % 2 == 0) Color.Black else Color.White
-    Text(
-        text = texto,
-        color = colorTexto,
-        fontFamily = Poppins,
-        fontWeight = FontWeight.Medium,
-        fontSize = 14.sp,
-        modifier = Modifier
-            .background(fondo, RoundedCornerShape(50))
-            .padding(horizontal = 14.dp, vertical = 5.dp)
-    )
-}
-
-@Composable
-fun FilaCategorias(categorias: List<String>) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        categorias.forEachIndexed { indice, categoria ->
-            ChipCategoria(categoria, indice)
-        }
-    }
-}
-
-/** Miniatura del video con el botón de play y la duración. */
-@Composable
-fun MiniaturaVideo(
-    video: Video,
-    modifier: Modifier = Modifier,
-    tamanoPlay: Dp = 60.dp
-) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .aspectRatio(16f / 9f)
-            .background(
-                Brush.verticalGradient(listOf(ColoresMarca.Verde, ColoresMarca.VerdeOscuro))
-            ),
-        contentAlignment = Alignment.Center
-    ) {
-        val miniatura = video.miniatura
-        if (miniatura != null) {
-            Image(
-                painter = painterResource(id = miniatura),
-                contentDescription = null, // el título ya describe el video
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-        } else {
-            // Sin foto: muestra la categoría
-            Text(
-                text = video.categorias.firstOrNull() ?: "Video",
-                color = ColoresMarca.Dorado,
-                fontFamily = Poppins,
-                fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(10.dp)
-            )
-        }
-
-        IconoPlay(tamano = tamanoPlay)
-
-        // Duración abajo a la derecha
-        Text(
-            text = video.duracion,
-            color = Color.White,
-            fontFamily = Poppins,
-            fontWeight = FontWeight.Medium,
-            fontSize = 12.sp,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(8.dp)
-                .background(Color.Black.copy(alpha = 0.75f), RoundedCornerShape(6.dp))
-                .padding(horizontal = 8.dp, vertical = 3.dp)
-        )
-    }
-}
-
-/** Tarjeta de un video en la lista. */
-@Composable
-fun TarjetaVideo(
-    video: Video,
-    guardado: Boolean,
-    onAlternarGuardado: () -> Unit,
-    onClick: () -> Unit
-) {
-    Card(
-        onClick = onClick,
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
-        border = BorderStroke(1.dp, ColoresMarca.Borde),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        MiniaturaVideo(video)
-        Column(
-            modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = video.titulo,
-                    color = ColoresMarca.TextoPrincipal,
-                    fontFamily = Poppins,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 19.sp,
-                    lineHeight = 24.sp,
-                    modifier = Modifier.weight(1f)
-                )
-                BotonGuardar(guardado = guardado, onClick = onAlternarGuardado)
-            }
-            FilaCategorias(video.categorias)
-        }
-    }
-}
-
 /** Tarjeta pequeña para los videos guardados del perfil. */
 @Composable
 fun TarjetaGuardada(
-    video: Video,
+    video: VideoCatalogo,
     onClick: () -> Unit,
     onQuitar: () -> Unit
 ) {
@@ -351,8 +224,9 @@ fun TarjetaGuardada(
         border = BorderStroke(1.dp, ColoresMarca.Borde),
         modifier = Modifier.width(200.dp)
     ) {
-        Box {
-            MiniaturaVideo(video = video, tamanoPlay = 40.dp)
+        Box(contentAlignment = Alignment.Center) {
+            ImagenMiniatura(video.miniatura)
+            IconoPlay(tamano = 40.dp)
             // Marcador sobre la miniatura, con fondo blanco para que se vea
             BotonGuardar(
                 guardado = true,
@@ -377,15 +251,6 @@ fun TarjetaGuardada(
     }
 }
 
-/** Texto gris para datos secundarios (ej: "Duración"). */
-@Composable
-fun TextoSecundario(texto: String) {
-    Text(
-        text = texto,
-        style = MaterialTheme.typography.bodyMedium,
-        color = ColoresMarca.TextoSecundario
-    )
-}
 /** Vibración corta para confirmar que el video se guardó. */
 fun vibrarCorto(context: Context) {
     val vibrador = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

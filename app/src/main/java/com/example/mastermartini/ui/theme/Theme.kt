@@ -7,14 +7,19 @@ import androidx.compose.ui.graphics.Color
 
 // Colores de Master Martini en el esquema de Material 3
 private val ColoresMasterMartini = lightColorScheme(
-    primary = Color(0xFF004D42),      // verde: botones principales
+    primary = VerdeMarca,             // verde: botones principales
     onPrimary = Color.White,
-    secondary = Color(0xFFC1A01D),    // dorado: acentos
+    primaryContainer = VerdeProfundo,
+    onPrimaryContainer = Color.White,
+    secondary = DoradoMarca,          // dorado: acentos
     onSecondary = Color.Black,
-    background = Color(0xFFF6F4EF),   // crema
-    onBackground = Color(0xFF1C1B1B),
-    surface = Color.White,            // tarjetas y campos
-    onSurface = Color(0xFF1C1B1B)
+    background = CremaFondo,          // crema
+    onBackground = TextoOscuro,
+    surface = CremaTarjeta,           // tarjetas y campos
+    onSurface = TextoOscuro,
+    surfaceContainerHigh = CremaTarjeta,
+    error = RojoError,
+    onError = Color.White
 )
 
 // Sin colores dinámicos (Android 12+ cambiaba los colores de la marca)

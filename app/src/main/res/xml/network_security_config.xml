@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Todo el tráfico va por HTTPS (S3, etc.), salvo el Gateway del backend en AWS:
+  no tiene dominio ni certificado, así que se permite HTTP solo hacia su Elastic IP.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">54.157.67.233</domain>
+    </domain-config>
+</network-security-config>

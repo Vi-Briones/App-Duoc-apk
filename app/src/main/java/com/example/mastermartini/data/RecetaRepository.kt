@@ -1,7 +1,9 @@
 package com.example.mastermartini.data
 
 import com.example.mastermartini.R
+import com.example.mastermartini.model.Ingrediente
 import com.example.mastermartini.model.Receta
+import com.example.mastermartini.model.Unidad
 
 class RecetaRepository {
     fun obtenerRecetas(): List<Receta> = listOf(
@@ -12,10 +14,11 @@ class RecetaRepository {
             tiempoPreparacion = "25 min",
             dificultad = "Fácil",
             imagenRes = R.drawable.chocolateria,
+            porcionesBase = 12,
             ingredientes = listOf(
-                "500 g de cobertura Master Martini Caravella",
-                "250 ml de crema vegetal Master Martini",
-                "40 g de mantequilla sin sal"
+                Ingrediente(500.0, Unidad.GRAMOS, "cobertura Master Martini Caravella"),
+                Ingrediente(250.0, Unidad.MILILITROS, "crema vegetal Master Martini"),
+                Ingrediente(40.0, Unidad.GRAMOS, "mantequilla sin sal")
             ),
             pasos = listOf(
                 "Calienta la crema vegetal hasta que comience a hervir suavemente.",
@@ -31,9 +34,10 @@ class RecetaRepository {
             tiempoPreparacion = "15 min",
             dificultad = "Fácil",
             imagenRes = R.drawable.crema,
+            porcionesBase = 12,
             ingredientes = listOf(
-                "1 litro de crema Decor Up refrigerada (4°C)",
-                "1 cucharadita de esencia de vainilla"
+                Ingrediente(1.0, Unidad.LITROS, "crema Decor Up refrigerada (4°C)"),
+                Ingrediente(1.0, Unidad.CUCHARADITAS, "esencia de vainilla")
             ),
             pasos = listOf(
                 "Enfría el bowl de la batidora durante 10 minutos.",
@@ -48,15 +52,41 @@ class RecetaRepository {
             tiempoPreparacion = "45 min",
             dificultad = "Media",
             imagenRes = R.drawable.hojaldre,
+            porcionesBase = 8,
             ingredientes = listOf(
-                "500 g de masa de hojaldre laminada",
-                "400 g de manjar pastelero",
-                "Azúcar flor para espolvorear"
+                Ingrediente(500.0, Unidad.GRAMOS, "masa de hojaldre laminada"),
+                Ingrediente(400.0, Unidad.GRAMOS, "manjar pastelero"),
+                Ingrediente(null, null, "Azúcar flor para espolvorear")
             ),
             pasos = listOf(
                 "Estira la masa a 3 mm de grosor y pincha toda la superficie con tenedor.",
                 "Hornea a 190°C por 18 minutos hasta dorar parejo.",
                 "Intercala capas de hojaldre frío con manjar y termina con azúcar flor."
+            )
+        ),
+        Receta(
+            id = "rec_4",
+            titulo = "Queque de Vainilla con Crema",
+            categoria = "Pastelería",
+            tiempoPreparacion = "50 min",
+            dificultad = "Fácil",
+            imagenRes = R.drawable.crema,
+            porcionesBase = 4,
+            ingredientes = listOf(
+                Ingrediente(120.0, Unidad.GRAMOS, "harina sin polvos de hornear"),
+                Ingrediente(100.0, Unidad.GRAMOS, "azúcar"),
+                Ingrediente(2.0, Unidad.UNIDADES, "huevos", nombreSingular = "huevo"),
+                Ingrediente(60.0, Unidad.MILILITROS, "crema vegetal Master Martini"),
+                Ingrediente(40.0, Unidad.MILILITROS, "aceite vegetal"),
+                Ingrediente(1.0, Unidad.CUCHARADITAS, "polvos de hornear"),
+                Ingrediente(0.5, Unidad.CUCHARADITAS, "esencia de vainilla")
+            ),
+            pasos = listOf(
+                "Precalienta el horno a 180°C y engrasa un molde de queque.",
+                "Bate los huevos con el azúcar hasta que la mezcla esté espumosa y clara.",
+                "Agrega la crema, el aceite y la vainilla sin dejar de batir.",
+                "Incorpora la harina tamizada con los polvos de hornear con movimientos envolventes.",
+                "Vierte en el molde y hornea 35 minutos, hasta que un palito salga seco."
             )
         )
     )

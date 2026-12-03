@@ -13,3 +13,15 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Firma del APK: nunca subir la llave ni sus contraseñas
+*.jks
+*.keystore
+keystore.properties
+
+# Respaldos y cachés locales
+*.zip
+.kotlin
+
+# Notas internas de traspaso (no son parte de la entrega)
+TRASPASO_SESION.md

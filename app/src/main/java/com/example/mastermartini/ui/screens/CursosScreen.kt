@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mastermartini.model.Curso
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.ui.draw.clip
 import com.example.mastermartini.model.EstadoContenido
 import com.example.mastermartini.ui.components.ColoresMarca
 import com.example.mastermartini.ui.components.EncabezadoVerde
@@ -108,6 +110,7 @@ fun CursosScreen(
                         items(actual.datos, key = { it.id }) { curso ->
                             TarjetaCurso(
                                 curso = curso,
+                                completadas = viewModel.completadasDe(curso),
                                 onClick = { onCursoClick(curso.id) }
                             )
                         }
@@ -145,8 +148,11 @@ fun CursosScreen(
 @Composable
 private fun TarjetaCurso(
     curso: Curso,
+    completadas: Int,
     onClick: () -> Unit
 ) {
+    val total = curso.lecciones.size
+    val terminado = total > 0 && completadas == total
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -187,6 +193,26 @@ private fun TarjetaCurso(
                     color = ColoresMarca.TextoSecundario,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Medium
+                )
+                // Avance del cliente en este curso
+                Text(
+                    text = when {
+                        terminado -> "Curso completado · insignia ganada"
+                        completadas > 0 -> "Tu avance: $completadas de $total lecciones"
+                        else -> "Aún no lo empiezas"
+                    },
+                    color = if (terminado) ColoresMarca.Cafe else ColoresMarca.Verde,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                LinearProgressIndicator(
+                    progress = { if (total > 0) completadas.toFloat() / total else 0f },
+                    color = if (terminado) ColoresMarca.Dorado else ColoresMarca.Verde,
+                    trackColor = ColoresMarca.Borde,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(8.dp)
+                        .clip(RoundedCornerShape(8.dp))
                 )
             }
         }
