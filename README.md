@@ -15,8 +15,7 @@ Está pensada para personas mayores y con distinto manejo digital: botones grand
 | Recurso | Enlace |
 |---|---|
 | Repositorio de la app | https://github.com/Vi-Briones/App-Duoc-apk |
-| Repositorio del backend (microservicios) | _(agregar enlace)_ |
-| Tablero Trello | _(agregar enlace)_ |
+| Repositorio del backend (microservicios) | https://github.com/luisananayarit/app-duoc-apk-back |
 
 ## Funcionalidades
 
@@ -193,7 +192,10 @@ apksigner verify --verbose --print-certs MasterMartini-release.apk
 
 **App instalada desde el APK firmado**
 
-![App funcionando](docs/capturas/app-instalada.png)
+<p>
+  <img src="docs/capturas/app-instalada.png" alt="Catálogo de videos del administrador" width="280">
+  <img src="docs/capturas/app-publicar.png" alt="Publicar video" width="280">
+</p>
 
 ## Alcance y mejoras futuras
 
